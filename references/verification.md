@@ -77,3 +77,10 @@
 - 文档、doctor 的 `work_review_setup` 和 Windows CI 中的 `npm ci` 改为 `npm ci --ignore-scripts`。锁文件里带安装脚本的只有 esbuild（预编译平台包随 optionalDependencies 安装，构建不依赖其 postinstall）和仅限 macOS 的 fsevents；Linux 上用 `--ignore-scripts` 安装后 `--build`、`--check` 和测试均通过。
 - Windows CI 的 JavaScript 步骤加 `$PSNativeCommandUseErrorActionPreference = $true`。之前 PowerShell 只按最后一条命令的退出码判定，d6a28bb 的 run 41672848137 中 `work_review.test.mjs` 失败（7 项中 1 项），步骤仍显示成功。
 - 已知问题：上游 `vendor/agent-note/backend/upstream/tests/agent-sessions.test.ts` 有 4 个用例在 bc52fac 的 Windows CI（run 41671062239）失败：Copilot 浅层历史（路径分隔符 `C:/` 与 `C:\` 混用）、Git worktree 的 repositoryPath（同类分隔符差异）、合并模型摘要（模拟 fs 按字符串匹配路径，标题为 undefined）、Cursor 项目 slug（`C:` 被解析成 `:`，ENOENT）。d6a28bb 同步的上游夹具只在测试里对路径做 `path.resolve` 归一，Windows CI 上 66/66 通过；上游扫描器返回的路径分隔符本身没有改。本仓不改 vendored 源码，留待上游处理。
+
+## 2026-11-04 图解回归
+
+- Python suite 结果见本次 PR 记录；平台相关用例按平台跳过，本机验证不代替 Windows 实机结论。
+- 图计划随 render 自动检查快照哈希、pointer、摘录、panel 归属、当前节点、状态性质及连续回放。普通无图卡、代码中字面标记、错误来源、篡改快照、断开的路径及把建议写成结果均有回归。已将方法写入 SKILL、报告合同及独立图解指引，并提供可运行合成例子。
+- 私有 A5 来源回放生成总览和两张纵向路径图。独立审查核对了六处原文、节点、条件、反证和未知；页面在桌面与 420px 窄屏检查，Esc 返回卡片且未改变待审阅状态。宽总览可横向定位，关键路径有独立静态图。原文及回放长度仍有 renderer 的编辑提示，未改写来源来消除这些提示。
+- 此次图解明确限定为 2026-11-02 来源截面。结构/摘录核验不替代语义审阅，也不构成真实模型质量评测、TLA+ 模型检查或当前仓库状态结论。

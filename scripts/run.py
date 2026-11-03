@@ -180,11 +180,16 @@ def render(args):
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     markdown = (root / "report.md").read_text(encoding="utf-8")
     validate_report(manifest, markdown)
+    spec = importlib.util.spec_from_file_location("twohours_diagrams", Path(__file__).with_name("report_diagrams.py"))
+    diagrams = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(diagrams)
+    markdown = diagrams.expand_diagrams(root, manifest, markdown)
+    validate_report(manifest, markdown)
     renderer = skill_dir("answer-me-with-html") / "scripts/am.mjs"
     if not renderer.is_file() or not shutil.which("node"):
         raise ValueError("answer-me-with-html and Node.js >=20 are required; run doctor")
     draft = root / "report.build.html"
-    # Pass the normalized text as a file inside RUN: a stdin draft with warnings is copied to the renderer's drafts/ folder.
+    # Pass the expanded, normalized text as a file inside RUN: a stdin draft with warnings is copied to the renderer's drafts/ folder.
     source = root / "report.build.md"
     source.write_bytes(normalize_label_spacing(markdown).encode("utf-8"))
     env = dict(os.environ, AM_NO_UPDATE_CHECK="1")
