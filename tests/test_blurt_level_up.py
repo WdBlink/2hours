@@ -1,6 +1,7 @@
 """Production quiet-audio regression; no model imports or audio devices."""
 import ast
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import sys
@@ -34,6 +35,8 @@ def production():
     assert found == names, f'Production {SOURCE.name} missing required symbols: {sorted(names - found)}'
     env = {'np': np}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(SOURCE), 'exec'), env)
+    # Standalone stub matching transcribe.py's independent-Blurt fallback. Do not compile the real asr_lock().
+    env['asr_lock'] = lambda: SimpleNamespace(slot=nullcontext, LockError=type("LockError", (Exception,), {"exit_code": 1}))
     return env
 
 
